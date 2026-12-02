@@ -1,0 +1,12 @@
+{
+  "name": "mm-ad-compliance",
+  "displayName": "MiraiMind 全地区买量素材风控监控与自动修正",
+  "version": "2.1.0",
+  "description": "不分地区（自动识别 TC/JP/KR/EN）的买量素材全程风控监控与自动修正插件。内置全局常驻红线规则（rules/AGENTS.md）与一键合规体检脚本技能（mm-compliance-audit），安装时自动联动升级本机 xmp-upload，实现重命名/套版前自动风控检查与拦截。",
+  "author": "MiraiMind Creative Ops",
+  "suggestedPrompts": [
+    "帮我风控检查这段文案并直接改成全渠道过审版",
+    "检查这个目录下所有素材的命名、标签和渠道分配是否有违规风险",
+    "按目标地区的最新风控红线修正这个视频分镜提示词"
+  ]
+}
