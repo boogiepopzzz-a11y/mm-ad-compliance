@@ -1,17 +1,16 @@
-# MiraiMind 全地区买量素材风控监控与自动修正插件 (`mm-ad-compliance` v2.1)
+# MiraiMind 全地区买量素材风控监控与自动修正插件 (`mm-ad-compliance` v2.2)
 
-> 📦 **一键下载安装包**：前往右侧 [Releases v2.1.0](https://github.com/boogiepopzzz-a11y/mm-ad-compliance/releases/tag/v2.1.0) 或直接下载仓库根目录的 [mm-ad-compliance-v2.1.zip](https://github.com/boogiepopzzz-a11y/mm-ad-compliance/raw/main/mm-ad-compliance-v2.1.zip)，解压后双击 install_windows.bat（Mac 运行 ash install_mac_linux.sh）即可 5 秒完成安装！
+> 📦 **一键下载安装包**：前往右侧 [Releases v2.2.0](https://github.com/boogiepopzzz-a11y/mm-ad-compliance/releases/tag/v2.2.0) 或直接下载 [`mm-ad-compliance-v2.2.zip`](https://github.com/boogiepopzzz-a11y/mm-ad-compliance/releases/download/v2.2.0/mm-ad-compliance-v2.2.zip)，解压后双击 `install_windows.bat`（Mac 运行 `bash install_mac_linux.sh`）即可 5 秒完成安装！
 
+装完后，无论你负责 **TC（台湾）/ JP（日本）/ KR（韩国）/ EN（欧美）** 哪个地区，Antigravity 都会按 **TikTok / Google / Meta 三平台统一最严一刀切标准**，在**剧本、提示词、包装、重命名/套版上传等所有环节强制审查**；严禁「今晚/今夜/留宿/过夜/tonight」等暧昧暗示词、严禁「无限制/无过滤/破限/unfiltered/no filter」等违规宣传词、严禁「AI女友/恋爱陪伴」词；一旦触碰红线立即拦截并直接给出合规修正版。
 
-装完后，无论你负责 **TC（台湾）/ JP（日本）/ KR（韩国）/ EN（欧美）** 哪个地区，Antigravity 都会在**所有对话里全程自动监控**你产出的剧本、台词、生图/视频提示词、包装方案与命名上传清单；一旦发现触碰对应地区或渠道（TikTok / Google / Meta）红线，会**主动拦截并直接给出合规修正版**。
-
-安装脚本同时会**自动检测并联动升级你本机的 `xmp-upload` 插件**（不改动个人配置 `config.json`，自动保留 `.bak` 备份），让**套版和重命名环节自动触发风控体检与代码级拦截**！
+安装脚本同时会**自动检测并联动升级你本机的 `xmp-upload` 插件**（不改动个人配置 `config.json`，自动保留 `.bak` 备份），让**套版和重命名环节自动触发风控体检与代码级硬拦截**！
 
 ---
 
 ## 一、 5 秒一键安装（发给同事照着做即可）
 
-1. 解压压缩包 `mm-ad-compliance-v2.1.zip`。
+1. 解压压缩包 `mm-ad-compliance-v2.2.zip`。
 2. **Windows 用户**：双击运行文件夹里的 `install_windows.bat`，看到「安装成功」即可关闭。
 3. **macOS / Linux 用户**：终端进入解压目录执行 `bash install_mac_linux.sh`。
 4. **生效方式**：无需重启 Antigravity，下一轮对话起自动全局生效（可在 Antigravity 左侧 `Skills & Customizations` 中看到 **MiraiMind 全地区买量素材风控监控与自动修正** 已启用）。

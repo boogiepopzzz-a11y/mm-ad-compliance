@@ -6,7 +6,7 @@ set "SRC_DIR=%~dp0"
 set "DST_DIR=%USERPROFILE%\.gemini\config\plugins\mm-ad-compliance"
 
 echo ============================================================
-echo   MiraiMind 全地区买量素材风控监控插件 (mm-ad-compliance v2.1)
+echo   MiraiMind 全地区买量素材风控监控插件 (mm-ad-compliance v2.2)
 echo   正在安装全局监控插件，并联动升级本机 xmp-upload...
 echo ============================================================
 echo.

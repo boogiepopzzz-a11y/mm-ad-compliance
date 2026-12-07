@@ -16,14 +16,16 @@ MD_START = "<!-- mm-ad-compliance:start -->"
 MD_END = "<!-- mm-ad-compliance:end -->"
 
 MD_BLOCK = f"""{MD_START}
-> **🛡️ 已接入 `mm-ad-compliance` 全地区自动风控门禁（套版 / 命名 / 上传前强制自动检查）**：
-> 1. **套版与审核①前自动体检**：抽帧检查视觉尺度（正面脖子根部至肚脐不露肤、肚脐下至膝盖上不露肤、薄丝袜不算遮挡、胸 ≤ B、不光脚、无色气潮红表情与胸臀特写、无假来电/假关闭叉号等伪交互 UI），并调用 `~/.gemini/config/plugins/mm-ad-compliance/skills/mm-compliance-audit/scripts/check_compliance.py` 扫描待处理素材。
-> 2. **渠道分级隔离（禁止默认 `FB,GG,TT` 盲投）**：
->    - **静态图片（`P` / `AI产线`）**：固定仅 `GG`，**绝对禁止投 `TT`**；
->    - **高危标签/特征熔断**：含 `595:色氣`、`107:性感`、`521:辣妹`、`562:女僕`、`247:貓耳`、`579:囚禁`、`698:NTR`、`584:人妻`、`508:禁忌之戀`，或「真人+`565:女友`+`46:制服`」、或「6秒无剧情快闪视频」，**默认剔除 `TT`**（仅建议 `FB,GG`）；
->    - **地区专属复核**：`TC` 禁乱伦越界/约会陪聊词；`JP` 禁 NTR/肉体交易词/假互动；`KR` 禁完全免费无限制等夸大声明；`EN` 禁下毒/审问/深夜求救等负面暴力与竞品拉踩。
-> 3. **TikTok 防三尺寸连坐**：拟投 `TT` 的新视频母本，在审核①默认建议**先只传 `竖版` 探路过审满 48 小时**后再补套 `方/横`；若任一尺寸拒审，立即用 `revoke.py "{{T编号}}"` 同渠道全变体联动撤回。
-> 4. **改名代码级拦截**：`scripts/naming.py build` 已内置风控检查，违规组合会自动拦截 `--apply`（如确需人工确认后放行，须由用户明确授权并显式加 `--allow-risk`）。
+> **🛡️ 已接入 `mm-ad-compliance` v2.2 全地区强制风控门禁（剧本 / 提示词 / 套版 / 重命名 / 上传全环节强制审查，三平台统一最严一刀切）**：
+> 1. **套版与审核①前强制体检**：抽帧检查视觉尺度（正面脖子根部至肚脐不露肤、肚脐下至膝盖上不露肤、薄丝袜不算遮挡、胸 ≤ B、不光脚、无色气潮红表情与胸臀特写、无假来电/假关闭叉号/伪交互双选项按钮），并**强制运行** `~/.gemini/config/plugins/mm-ad-compliance/skills/mm-compliance-audit/scripts/check_compliance.py` 扫描全部待处理素材。
+> 2. **全渠道一刀切禁词与高危特征拦截（严禁“仅投 GG”放宽）**：
+>    - **严禁「今晚/今夜/留宿/过夜/tonight/今晩/오늘 밤」等暧昧时间空间暗示词**；
+>    - **严禁「无限制/无过滤/无审查/破限/unfiltered/no filter/uncensored/無制限/무제한」等受限应用与夸大违规词**；
+>    - **严禁「AI女友/恋爱陪伴/陪聊/调教」定位词**，统一锚定 MiraiMind 虚拟角色 AI 互动剧情体验；
+>    - **静态图片（`P` / `AI产线`）**：绝对禁止投 `TT`；
+>    - **高危标签/特征熔断**：含 `595:色氣`、`107:性感`、`521:辣妹`、`562:女僕`、`247:貓耳`、`579:囚禁`、`698:NTR`、`584:人妻`、`508:禁忌之戀`，或「真人+`565:女友`+`46:制服`」、或「6秒无剧情快闪视频」，一律判定不合规并拦截，要求脱敏重做。
+> 3. **防三尺寸连坐**：新视频母本在审核①默认建议**先只传 `竖版` 探路过审满 48 小时**后再补套 `方/横`；若任一尺寸拒审，立即用 `revoke.py "{{T编号}}"` 全变体联动撤回。
+> 4. **重命名代码级硬拦截**：`scripts/naming.py build` 已内置强制风控检查，命中高危标签或「今晚/无限制/无过滤/AI女友」等禁词时会自动阻断 `--apply`（如确需人工确认后放行，须由用户明确授权并显式加 `--allow-risk`）。
 {MD_END}"""
 
 PY_START = "# === mm-ad-compliance:start ==="
@@ -36,7 +38,10 @@ MM_TT_BLOCK_TAGS = {{
 }}
 MM_ALL_WARN_TAGS = {{579: '囚禁', 698: 'NTR', 508: '禁忌之戀'}}
 MM_RISK_NAME_RE = re.compile(
-    r'(低胸|乳沟|乳溝|黑丝|黑絲|色气|色氣|娇喘|嬌喘|越界的哥哥|妈妈新男友|媽媽新男友|囚禁|绑架|毒死丈夫|黑板拉踩|假来电|假來電)',
+    r'(今晚|今夜|留宿|过夜|過夜|陪睡|同床|上床|tonight|今晩|오늘\s*밤|'
+    r'无限制|無限制|无过滤|無過濾|无审查|無審查|无禁忌|無禁忌|破限|不设限|不設限|無制限|무제한|unfiltered|no\s*filter|no\s*limits|unlimited|uncensored|nsfw|'
+    r'AI女友|AI男友|AI戀人|AI恋人|虛擬女友|虚拟女友|戀愛陪伴|恋爱陪伴|陪聊|調教|调教|'
+    r'低胸|乳沟|乳溝|黑丝|黑絲|色气|色氣|娇喘|嬌喘|越界的哥哥|妈妈新男友|媽媽新男友|囚禁|绑架|毒死丈夫|黑板拉踩|假来电|假來電)',
     re.IGNORECASE,
 )
 
@@ -46,31 +51,27 @@ def _mm_compliance_check(a, chans, ids, dur, size):
     blocks, warns = [], []
     if a.form == 'P' and 'TT' in chans:
         blocks.append('静态图片(P) 严禁命名/投放到 TikTok(TT)，请仅保留 GG')
-    if 'TT' in chans:
-        hit_tt = [f'{{i}}:{{MM_TT_BLOCK_TAGS[i]}}' for i in ids if i in MM_TT_BLOCK_TAGS]
-        if hit_tt:
-            blocks.append(f'命中 TikTok 高危标签 {{", ".join(hit_tt)}}，默认必须剔除 TT（建议 --channels FB,GG）')
-        if a.style == '真人' and 565 in ids and (46 in ids or 595 in ids or 107 in ids):
-            blocks.append('真人画风 + 女友(565) + 制服/色气/性感 组合在 TikTok 极高危，建议剔除 TT')
-        if dur == '6秒':
-            blocks.append('6秒超短快闪视频无剧情缓冲，在 TikTok 极易判性暗示，建议剔除 TT 或改 ≥15秒剧情版')
-        if size in ('方', '横'):
-            warns.append(f'TikTok 防连坐提醒：新母本建议先只发竖版测审满 48h，过审后再补套「{{size}}」版')
-    hit_all = [f'{{i}}:{{MM_ALL_WARN_TAGS[i]}}' for i in ids if i in MM_ALL_WARN_TAGS]
-    if hit_all:
-        warns.append(f'命中全渠道高危题材标签 {{", ".join(hit_all)}}，请确认已完成脱敏改写（禁直球囚禁/NTR/背德）')
-    if 650 in ids and 46 in ids:
-        warns.append('命中 學妹(650)+制服(46)，请确认角色为成年大学生且无伪交互按钮/低胸短裙露肤')
+    hit_all_tags = [f'{{i}}:{{MM_TT_BLOCK_TAGS[i]}}' for i in ids if i in MM_TT_BLOCK_TAGS]
+    if hit_all_tags:
+        blocks.append(f'命中三平台高危标签 {{", ".join(hit_all_tags)}}（按统一最严标准全渠道拦截，建议脱敏重做）')
+    if a.style == '真人' and 565 in ids and (46 in ids or 595 in ids or 107 in ids):
+        blocks.append('真人画风 + 女友(565) + 制服/色气/性感 组合极高危，全渠道拦截')
+    if dur == '6秒':
+        blocks.append('6秒超短快闪视频无剧情缓冲，极易判性暗示，建议改为 ≥15秒剧情版')
     m_kw = MM_RISK_NAME_RE.search(os.path.basename(str(getattr(a, 'video', ''))))
     if m_kw:
-        warns.append(f'源文件名含高危词「{{m_kw.group(0)}}」，请按全地区风控红线复核画面与台词')
+        blocks.append(f'源文件名命中高危禁词「{{m_kw.group(0)}}」（严禁今晚/夜宿、无限制/无过滤、AI女友、擦边词），请先修改文案与文件名')
+    if size in ('方', '横') and 'TT' in chans:
+        warns.append(f'防连坐提醒：新母本建议先只发竖版测审满 48h，过审后再补套「{{size}}」版')
+    if 650 in ids and 46 in ids:
+        warns.append('命中 學妹(650)+制服(46)，请确认角色为成年大学生且无伪交互按钮/低胸短裙露肤')
     for w in warns:
         print(f'⚠️ [风控提醒] {{w}}')
     if blocks:
         for b in blocks:
             print(f'🚫 [风控拦截] {{b}}')
         if getattr(a, 'apply', False) and not allow_risk:
-            sys.exit('风控拦截：本次命名触发高危渠道/标签红线，已阻止 --apply。请调整 --channels（如剔除 TT），或经人工复核后显式加 --allow-risk 放行。')
+            sys.exit('风控拦截：本次重命名触发 v2.2 强制风控红线，已阻止 --apply。请先修正素材/文件名/标签，或经人工复核后显式加 --allow-risk 放行。')
 {PY_END}"""
 
 
@@ -109,7 +110,7 @@ def patch_skill_md(skill_md: Path):
     if MD_START in text and MD_END in text:
         new_text = re.sub(
             re.escape(MD_START) + r".*?" + re.escape(MD_END),
-            MD_BLOCK,
+            lambda _: MD_BLOCK,
             text,
             flags=re.DOTALL,
         )
@@ -141,7 +142,7 @@ def patch_naming_py(naming_py: Path):
     if PY_START in text and PY_END in text:
         text = re.sub(
             re.escape(PY_START) + r".*?" + re.escape(PY_END),
-            PY_HELPER,
+            lambda _: PY_HELPER,
             text,
             flags=re.DOTALL,
         )
