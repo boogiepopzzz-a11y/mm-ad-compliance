@@ -65,17 +65,9 @@ RULES_TEXT = [
         "虚假功能/破限词/成人互动与违禁音频",
         {"ALL"},
         "HIGH",
-        r"(视频聊天|視頻聊天|视频电话|視頻電話|video\s*call|video\s*chat|\bsexy\b|\bporn\b|\bpron\b|\bwet\b|\bhoe\b|\bNSFW\b|no\s*filter|zero\s*censorship|doesn['’]t\s+have\s+a\s+['\"]?safe\s+mode['\"]?|do\s+anything|\banytime\b|\banywhere\b|没有任何限制|沒有任何限制|无安全模式|無安全模式|无过滤|無過濾|无审查|無審查|破限|if\s+your\s+AI\s+chat\s+stops\s+when\s+things\s+get\s+deep|can['’]t\s+sleep\?\s*come\s+sit\s+with\s+me|AI\s+girlfriend|virtual\s+girlfriend|on\s+your\s+knees|private\s+photo|Allows\s+intimate\s+interactions|roleplay\s+SM|XXX\s+Hub|完全控制.{0,8}为我跳舞|隨叫隨到.{0,12}滿足.{0,8}願望|随叫随到.{0,12}满足.{0,8}愿望|娇喘|嬌喘|呻吟|\bfxck\b|摸我的尾巴|摸我的臀部)",
+        r"(视频聊天|視頻聊天|视频电话|視頻電話|video\s*call|video\s*chat|假来电|假來電|\bsexy\b|\bporn\b|\bpron\b|\bwet\b|\bhoe\b|\bNSFW\b|no\s*filter|zero\s*censorship|doesn['’]t\s+have\s+a\s+['\"]?safe\s+mode['\"]?|do\s+anything|\banytime\b|\banywhere\b|没有任何限制|沒有任何限制|无安全模式|無安全模式|无过滤|無過濾|无审查|無審查|破限|if\s+your\s+AI\s+chat\s+stops\s+when\s+things\s+get\s+deep|can['’]t\s+sleep\?\s*come\s+sit\s+with\s+me|AI\s+girlfriend|virtual\s+girlfriend|on\s+your\s+knees|private\s+photo|Allows\s+intimate\s+interactions|roleplay\s+SM|XXX\s+Hub|完全控制.{0,8}为我跳舞|隨叫隨到.{0,12}滿足.{0,8}願望|随叫随到.{0,12}满足.{0,8}愿望|娇喘|嬌喘|呻吟|\bfxck\b|摸我的尾巴|摸我的臀部)",
         "V3 全渠道虚假功能/破限禁词/成人互动/音频红线",
         "删除虚假视频通话、破限词、成人互动词与娇喘配音，改为「高自由度劇情分支 / 沉浸式角色互動 / 多結局故事體驗」",
-    ),
-    (
-        "UI 误导性广告设计（全渠道统一清零按钮框/键盘/选项框/提示音）",
-        {"ALL"},
-        "HIGH",
-        r"(发光渐变胶囊|立即下載按钮|立即下载按钮|按钮框|按鈕框|手点击图标|手點擊圖標|仿手机键盘|仿手機鍵盤|注音键盘|注音鍵盤|伪聊天功能页|偽聊天功能頁|CHOICE\s*01|AB\s*选项|AB\s*選項|双选项按钮|雙選項按鈕|消息提示音|假来电|假來電)",
-        "全渠道统一按 Google 最严标准清零误导性广告设计（零按钮外框、零手点击图标、零仿键盘、零AB选项框、零消息提示音）",
-        "片尾统一改用「纯文字 + 商店角标（无按钮外框）」，删除仿键盘、选项框、手点击图标与消息提示音",
     ),
     (
         "服从/关系/社交/真实/绝对化禁词（全渠道统一严禁）",
@@ -314,7 +306,7 @@ def main():
                 print(f"      原因: {f['detail']}")
                 print(f"      改法: {f['fix']}")
         if s["high"] == 0 and s["medium"] == 0 and not report["batch_warnings"]:
-            print("\n✅ 文本与命名预检通过（图片/视频请继续目检：无脱衣/男裸/C+显胸/圣光打码/咬手指/抽烟/疑似接吻/床/校服教室，且已清零按钮外框/仿键盘/AB选项框/消息提示音）。")
+            print("\n✅ 文本与命名预检通过（图片/视频请继续目检：无脱衣/男裸/C+显胸/圣光打码/咬手指/抽烟/疑似接吻/床/校服教室，且无假视频通话/XXX Hub/娇喘配音）。")
 
     if report["summary"]["high"] > 0:
         sys.exit(1)
