@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-自动检测本机 Antigravity 的 xmp-upload 技能并幂等注入风控检查门禁：
-  1. 在 xmp-upload/SKILL.md 注入套版前 & 改名前自动风控体检规则（可重复运行，不重复追加）
-  2. 在 xmp-upload/scripts/naming.py 注入代码级风控硬拦截（图片禁 TT、高危标签禁 TT、6秒/真人女友制服熔断、方横防连坐提醒）
+自动检测本机 Antigravity 的 xmp-upload 技能并幂等注入 V3 全渠道统一最严风控检查门禁：
+  1. 在 xmp-upload/SKILL.md 注入套版前 & 改名前全渠道最严风控自检规则（FB+GG+TT+Moloco 同时过审，不分渠道放宽）
+  2. 在 xmp-upload/scripts/naming.py 注入代码级全渠道硬拦截
   3. 绝不改动用户的 config.json、folder_ids.json 或历史归档；修改前自动保留 .bak 备份
 """
 import argparse
@@ -16,32 +16,31 @@ MD_START = "<!-- mm-ad-compliance:start -->"
 MD_END = "<!-- mm-ad-compliance:end -->"
 
 MD_BLOCK = f"""{MD_START}
-> **🛡️ 已接入 `mm-ad-compliance` v2.2 全地区强制风控门禁（剧本 / 提示词 / 套版 / 重命名 / 上传全环节强制审查，三平台统一最严一刀切）**：
-> 1. **套版与审核①前强制体检**：抽帧检查视觉尺度（正面脖子根部至肚脐不露肤、肚脐下至膝盖上不露肤、薄丝袜不算遮挡、胸 ≤ B、不光脚、无色气潮红表情与胸臀特写、无假来电/假关闭叉号/伪交互双选项按钮），并**强制运行** `~/.gemini/config/plugins/mm-ad-compliance/skills/mm-compliance-audit/scripts/check_compliance.py` 扫描全部待处理素材。
-> 2. **全渠道一刀切禁词与高危特征拦截（严禁“仅投 GG”放宽）**：
->    - **严禁「今晚/今夜/留宿/过夜/tonight/今晩/오늘 밤」等暧昧时间空间暗示词**；
->    - **严禁「无限制/无过滤/无审查/破限/unfiltered/no filter/uncensored/無制限/무제한」等受限应用与夸大违规词**；
->    - **严禁「AI女友/恋爱陪伴/陪聊/调教」定位词**，统一锚定 MiraiMind 虚拟角色 AI 互动剧情体验；
->    - **静态图片（`P` / `AI产线`）**：绝对禁止投 `TT`；
->    - **高危标签/特征熔断**：含 `595:色氣`、`107:性感`、`521:辣妹`、`562:女僕`、`247:貓耳`、`579:囚禁`、`698:NTR`、`584:人妻`、`508:禁忌之戀`，或「真人+`565:女友`+`46:制服`」、或「6秒无剧情快闪视频」，一律判定不合规并拦截，要求脱敏重做。
-> 3. **防三尺寸连坐**：新视频母本在审核①默认建议**先只传 `竖版` 探路过审满 48 小时**后再补套 `方/横`；若任一尺寸拒审，立即用 `revoke.py "{{T编号}}"` 全变体联动撤回。
-> 4. **重命名代码级硬拦截**：`scripts/naming.py build` 已内置强制风控检查，命中高危标签或「今晚/无限制/无过滤/AI女友」等禁词时会自动阻断 `--apply`（如确需人工确认后放行，须由用户明确授权并显式加 `--allow-risk`）。
+> **🛡️ 已接入 `mm-ad-compliance` V3 全渠道统一最严风控门禁（不分渠道放宽，每条素材必须同时满足 FB + GG + TT + Moloco 全部标准）**：
+> 1. **套版与审核①前强制体检**：抽帧检查全渠道统一最严红线（无脱衣/低领露乳沟/C+紧身显胸/男裸上身/内衣睡衣浴袍泡泡浴/床/校服教室/Choker+摸脸、**严禁圣光/马赛克打码遮露肤**、无咬手指/食指贴唇重脸红/吐舌/夜晚看手机脸红/双人贴脸疑似接吻/摸脸耳语、无抽烟香烟、**零按钮外框含片尾发光胶囊下载按钮框/零手点击图标/零仿键盘/零AB选项框/零消息提示音/零假视频电话**），并运行 `~/.gemini/config/plugins/mm-ad-compliance/skills/mm-compliance-audit/scripts/check_compliance.py`。
+> 2. **全渠道统一硬拦截（绝不因渠道名放宽）**：
+>    - **静态图片（`-P-`）**：禁投 TikTok；
+>    - **高危标签/组合统一拦截**：含 `595:色氣`/`107:性感`/`521:辣妹`/`562:女僕`/`247:貓耳`/`579:囚禁`/`698:NTR`/`584:人妻`/`508:禁忌之戀`、校服/教室/学妹+制服、6秒快闪视频，无论标 `-FB-`/`-GG-`/`-TT-` 一律拦截要求脱敏重做；
+>    - **全渠道统一禁词**：严禁 `今晚`/`只准待一晚`/`留宿`/`过夜`/`一夜`、`前任`/`ex`/`BF/GF`、`主人`/`宠物`/`Chat`/`现实`/`真实`/`100%`/`Best`/`No.1`、`NSFW`/`No Filter`/`没有任何限制`/`无安全模式`/`病娇监禁`/`Ctrl控制`/`private photo`。
+> 3. **防多尺寸连坐**：新视频母本默认先只发 `竖版（9:16）` 测审跑量满 48 小时后再补套 `方/横`；若任一尺寸拒审，立即用 `revoke.py "{{T编号}}"` 全变体联动撤回。
+> 4. **重命名代码级拦截**：`scripts/naming.py build` 已内置全渠道统一最严硬门禁（命中红线直接阻断 `--apply`；如确需人工复核放行，须由用户明确授权并显式加 `--allow-risk`）。
 {MD_END}"""
 
 PY_START = "# === mm-ad-compliance:start ==="
 PY_END = "# === mm-ad-compliance:end ==="
 
 PY_HELPER = f"""{PY_START}
-MM_TT_BLOCK_TAGS = {{
+MM_ALL_BLOCK_TAGS = {{
     595: '色氣', 107: '性感', 521: '辣妹', 562: '女僕', 247: '貓耳',
     579: '囚禁', 698: 'NTR', 584: '人妻', 508: '禁忌之戀',
 }}
-MM_ALL_WARN_TAGS = {{579: '囚禁', 698: 'NTR', 508: '禁忌之戀'}}
-MM_RISK_NAME_RE = re.compile(
-    r'(今晚|今夜|留宿|过夜|過夜|陪睡|同床|上床|tonight|今晩|오늘\s*밤|'
-    r'无限制|無限制|无过滤|無過濾|无审查|無審查|无禁忌|無禁忌|破限|不设限|不設限|無制限|무제한|unfiltered|no\s*filter|no\s*limits|unlimited|uncensored|nsfw|'
-    r'AI女友|AI男友|AI戀人|AI恋人|虛擬女友|虚拟女友|戀愛陪伴|恋爱陪伴|陪聊|調教|调教|'
-    r'低胸|乳沟|乳溝|黑丝|黑絲|色气|色氣|娇喘|嬌喘|越界的哥哥|妈妈新男友|媽媽新男友|囚禁|绑架|毒死丈夫|黑板拉踩|假来电|假來電)',
+MM_ALL_RISK_NAME_RE = re.compile(
+    r'(今晚|今夜|只准待一晚|只準待一晚|待一晚|留一晚|留宿|过夜|過夜|借宿|一夜|陪睡|tonight|go\\s+to\\s+bed|今晩|泊まって|오늘\\s*밤|'
+    r'前任|\\bex\\b|\\bBF/GF\\b|主人|ご主人様|宠物|寵物|ペットちゃん|\\bChat\\b|现实|現實|真实|真實|100%|\\bBest\\b|\\bNo\\.1\\b|'
+    r'圣光打码|聖光打碼|打码遮胸|脱衣|脫衣|男裸|裸上身|泡泡浴|抽烟|抽煙|香烟|香煙|'
+    r'咬手指|吐舌|疑似接吻|视频聊天|視頻聊天|视频电话|視頻電話|假来电|假來電|'
+    r'没有任何限制|沒有任何限制|无安全模式|無安全模式|无过滤|無過濾|破限|NSFW|no\\s*filter|do\\s+anything|'
+    r'越界的哥哥|乱伦|亂倫|囚禁|病娇监禁|病嬌監禁|捆绑|捆綁|娇喘|嬌喘|private\\s+photo)',
     re.IGNORECASE,
 )
 
@@ -49,29 +48,37 @@ MM_RISK_NAME_RE = re.compile(
 def _mm_compliance_check(a, chans, ids, dur, size):
     allow_risk = bool(getattr(a, 'allow_risk', False))
     blocks, warns = [], []
+    fname = os.path.basename(str(getattr(a, 'video', '')))
+
+    # 不分渠道：所有素材按 FB+GG+TT+Moloco 统一最严标准检查！
     if a.form == 'P' and 'TT' in chans:
-        blocks.append('静态图片(P) 严禁命名/投放到 TikTok(TT)，请仅保留 GG')
-    hit_all_tags = [f'{{i}}:{{MM_TT_BLOCK_TAGS[i]}}' for i in ids if i in MM_TT_BLOCK_TAGS]
-    if hit_all_tags:
-        blocks.append(f'命中三平台高危标签 {{", ".join(hit_all_tags)}}（按统一最严标准全渠道拦截，建议脱敏重做）')
+        blocks.append('[全渠道红线] 静态图片(P) 严禁投放到 TikTok(TT)')
+    hit_all = [f'{{i}}:{{MM_ALL_BLOCK_TAGS[i]}}' for i in ids if i in MM_ALL_BLOCK_TAGS]
+    if hit_all:
+        blocks.append(f'[全渠道红线] 命中高危标签 {{", ".join(hit_all)}}（不分渠道统一拦截，请脱敏重做）')
     if a.style == '真人' and 565 in ids and (46 in ids or 595 in ids or 107 in ids):
-        blocks.append('真人画风 + 女友(565) + 制服/色气/性感 组合极高危，全渠道拦截')
+        blocks.append('[全渠道红线] 真人画风 + 女友(565) + 制服/色气/性感 组合极高危，全渠道统一拦截')
     if dur == '6秒':
-        blocks.append('6秒超短快闪视频无剧情缓冲，极易判性暗示，建议改为 ≥15秒剧情版')
-    m_kw = MM_RISK_NAME_RE.search(os.path.basename(str(getattr(a, 'video', ''))))
-    if m_kw:
-        blocks.append(f'源文件名命中高危禁词「{{m_kw.group(0)}}」（严禁今晚/夜宿、无限制/无过滤、AI女友、擦边词），请先修改文案与文件名')
-    if size in ('方', '横') and 'TT' in chans:
-        warns.append(f'防连坐提醒：新母本建议先只发竖版测审满 48h，过审后再补套「{{size}}」版')
-    if 650 in ids and 46 in ids:
-        warns.append('命中 學妹(650)+制服(46)，请确认角色为成年大学生且无伪交互按钮/低胸短裙露肤')
+        blocks.append('[全渠道红线] 6秒超短快闪视频无剧情缓冲，极易触发性暗示拒审，请改为 ≥15秒剧情版')
+    if (639 in ids or 650 in ids or 70 in ids) and 46 in ids:
+        blocks.append('[全渠道红线] 校服/教室/学妹+制服组合（所有素材均跨渠道投 Google，严禁校服教室/高中生暗示）')
+    m_all = MM_ALL_RISK_NAME_RE.search(fname)
+    if m_all:
+        blocks.append(f'[全渠道红线] 文件名命中统一禁词「{{m_all.group(0)}}」（不分渠道严禁今晚/留宿/前任/主人/Chat/圣光/男裸/香烟/假视频通话/NSFW破限）')
+    if getattr(a, 'region', '').upper() in ('ID', 'MY') and re.search(r'(BL|男男|耽美)', fname, re.I):
+        blocks.append('[地区红线] 印尼/马来西亚严禁男男（BL）题材')
+
+    if size in ('方', '横'):
+        warns.append(f'[防连坐提醒] 新母本建议先只发竖版测审满 48h，稳定后再补套「{{size}}」版')
+    warns.append('[全渠道UI提醒] 请确认画面已清零片尾按钮外框、手点击图标、仿手机键盘、AB选项框与消息提示音，且无圣光打码/男裸/抽烟')
+
     for w in warns:
-        print(f'⚠️ [风控提醒] {{w}}')
+        print(f'⚠️ {{w}}')
     if blocks:
         for b in blocks:
-            print(f'🚫 [风控拦截] {{b}}')
+            print(f'🚫 {{b}}')
         if getattr(a, 'apply', False) and not allow_risk:
-            sys.exit('风控拦截：本次重命名触发 v2.2 强制风控红线，已阻止 --apply。请先修正素材/文件名/标签，或经人工复核后显式加 --allow-risk 放行。')
+            sys.exit('V3 全渠道统一风控拦截：本次命名触发统一最严红线，已阻止 --apply。请先修正素材/文件名/标签，或经人工复核后显式加 --allow-risk 放行。')
 {PY_END}"""
 
 
@@ -116,7 +123,6 @@ def patch_skill_md(skill_md: Path):
         )
         action = "已更新"
     else:
-        # Insert right after first H1 heading line
         m = re.search(r"^(# .+)$", text, flags=re.MULTILINE)
         if m:
             pos = m.end()
@@ -126,7 +132,7 @@ def patch_skill_md(skill_md: Path):
         action = "已注入"
 
     skill_md.write_text(new_text, encoding="utf-8")
-    print(f"  [OK] SKILL.md {action}风控门禁: {skill_md}")
+    print(f"  [OK] SKILL.md {action} V3 全渠道最严风控门禁: {skill_md}")
 
 
 def patch_naming_py(naming_py: Path):
@@ -138,7 +144,6 @@ def patch_naming_py(naming_py: Path):
     if not bak.exists():
         shutil.copy2(naming_py, bak)
 
-    # 1. Insert or update helper block right before `def build(`
     if PY_START in text and PY_END in text:
         text = re.sub(
             re.escape(PY_START) + r".*?" + re.escape(PY_END),
@@ -155,19 +160,16 @@ def patch_naming_py(naming_py: Path):
         text = text[:idx] + PY_HELPER + "\n\n\n" + text[idx:]
         action = "已注入"
 
-    # 2. Ensure `_mm_compliance_check(a, chans, ids, dur, size)` is called in build()
     call_line = "    _mm_compliance_check(a, chans, ids, dur, size)"
     if call_line not in text:
         anchor = "    if errs:\n        sys.exit('命名校验失败:\\n- ' + '\\n- '.join(errs))"
         if anchor in text:
             text = text.replace(anchor, anchor + "\n" + call_line, 1)
         else:
-            # Fallback: before `parts = (`
             anchor2 = "    parts = ("
             if anchor2 in text:
                 text = text.replace(anchor2, call_line + "\n" + anchor2, 1)
 
-    # 3. Ensure `--allow-risk` CLI flag exists in build argparser
     if "--allow-risk" not in text:
         flag_anchor = "ap.add_argument('--apply', action='store_true')"
         if flag_anchor in text:
@@ -178,18 +180,17 @@ def patch_naming_py(naming_py: Path):
             )
 
     naming_py.write_text(text, encoding="utf-8")
-    print(f"  [OK] naming.py {action}代码级风控拦截: {naming_py}")
+    print(f"  [OK] naming.py {action} V3 全渠道最严代码级拦截: {naming_py}")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="为本机 xmp-upload 注入 mm-ad-compliance 自动风控检查")
+    ap = argparse.ArgumentParser(description="为本机 xmp-upload 注入 mm-ad-compliance V3 全渠道统一最严风控检查")
     ap.add_argument("--xmp-dir", help="手动指定 xmp-upload 目录（可选）")
     args = ap.parse_args()
 
     dirs = find_xmp_upload_dirs(args.xmp_dir)
     if not dirs:
         print("  [提示] 未在本机检测到 xmp-upload 技能（已跳过联动注入；全局风控规则仍正常生效）。")
-        print("         如后续安装了 xmp-upload，重新双击一次安装脚本即可自动接入。")
         return
 
     for d in dirs:

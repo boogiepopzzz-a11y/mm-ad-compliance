@@ -5,7 +5,7 @@ SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 DST_DIR="$HOME/.gemini/config/plugins/mm-ad-compliance"
 
 echo "============================================================"
-echo "  MiraiMind 全地区买量素材风控监控插件 (mm-ad-compliance v2.2)"
+echo "  MiraiMind 买量素材风控自检插件 (mm-ad-compliance v3.0 精准渠道版)"
 echo "  正在安装全局监控插件，并联动升级本机 xmp-upload..."
 echo "============================================================"
 
